@@ -1,0 +1,34 @@
+# Credentials and local configuration
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+backend/.venv/
+venv/
+.venv/
+
+# Flutter / Dart build products
+**/.dart_tool/
+**/build/
+**/.flutter-plugins
+**/.flutter-plugins-dependencies
+
+# Local editor and OS files
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Personal project and source materials (not part of the app repository)
+/source_media/
+/deliverable/
+/taskforce-presentation/
+/source_notes.txt
+/final_report_text.txt
+/prior_viva_text.txt
