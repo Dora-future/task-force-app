@@ -1,4 +1,4 @@
-# Credentials and local configuration
+# Secrets and local configuration
 .env
 .env.*
 !.env.example
@@ -18,17 +18,13 @@ venv/
 **/build/
 **/.flutter-plugins
 **/.flutter-plugins-dependencies
+.pub-cache/
+.pub/
+/coverage/
 
-# Local editor and OS files
+# IDE and operating system files
 .idea/
 .vscode/
+*.iml
 .DS_Store
 Thumbs.db
-
-# Personal project and source materials (not part of the app repository)
-/source_media/
-/deliverable/
-/taskforce-presentation/
-/source_notes.txt
-/final_report_text.txt
-/prior_viva_text.txt

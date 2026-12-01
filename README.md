@@ -1,54 +1,45 @@
-# Task Force
+# Task Force App
 
-Task Force is an assistive task-planning prototype. This repository contains a Flutter client, a FastAPI backend, and a static HTML prototype.
+Task Force is a Flutter task-planning app with a FastAPI backend and PostgreSQL storage. The Flutter app is at the repository root. The backend and earlier browser prototype are retained alongside it.
 
-## Features in this prototype
+## Components
 
-- Local task, calendar, reminder, and mood data in the Flutter client.
-- PostgreSQL-backed account registration, login, task sync, and mood logs in the API.
-- Planner suggestions that can consider today's scheduled tasks and the latest saved mood for a signed-in user.
-- Generic offline planner suggestions when the API is unavailable.
-- Static browser screens for the home page, tasks, event planning, settings, and voice notes.
+- Flutter client: task, calendar, reminder, mood, planner, and voice-note screens.
+- FastAPI backend in `backend/`: PostgreSQL-backed accounts, tasks, mood logs, and planner suggestions.
+- Neon: managed PostgreSQL for the backend when `DATABASE_URL` is configured.
 
-## Requirements
+The current Flutter client stores app data locally. Backend account sync from the Flutter client is a separate integration step.
 
-- Flutter SDK compatible with the version in `flutter_voice_stage/pubspec.yaml`.
-- Python 3.11 or newer.
-- PostgreSQL for account-based storage.
+## Run the Flutter app
 
-## Start the API
+```powershell
+flutter pub get
+flutter run
+```
 
-In PowerShell, from the repository root:
+## Run the PostgreSQL backend
+
+Use Python 3.11 or newer. From the repository root, create the environment and install dependencies:
 
 ```powershell
 cd backend
 python -m venv .venv
 .venv\Scripts\Activate.ps1
 pip install -r requirements.txt
-$env:DATABASE_URL = 'postgresql+asyncpg://taskforce:your-password@localhost:5432/taskforce'
-# Optional: configure a model provider key in this shell.
-# $env:OPENAI_API_KEY = 'your-provider-key'
+```
+
+For a local PostgreSQL database, set `DATABASE_URL` in the shell. To use the Neon value saved by `neon deploy` in the repository's ignored `.env.local`, load it without printing it:
+
+```powershell
+$line = Get-Content ..\.env.local | Where-Object { $_ -match '^DATABASE_URL=' } | Select-Object -First 1
+$env:DATABASE_URL = ($line -split '=', 2)[1].Trim('"').Trim("'")
 uvicorn app:app --reload --port 8000
 ```
 
-The backend creates its initial tables at startup. For production, use database migrations and managed secrets rather than the example local setup.
+The app backend uses SQLAlchemy with `asyncpg`. The database tables are initialized when the API starts. For production, use migrations, managed secrets, HTTPS, and backups.
 
-## Run the Flutter client
+## Earlier browser prototype
 
-In a second terminal:
+`home-page.html`, `task-management.html`, `event-planner.html`, `settings-page.html`, `security-page.html`, and `voice-notes.html` are the earlier static prototype. `start-local.ps1` starts that prototype with the API.
 
-```powershell
-cd flutter_voice_stage
-flutter pub get
-flutter run --dart-define=TASK_FORCE_API_URL=http://127.0.0.1:8000
-```
-
-For an Android emulator, use `http://10.0.2.2:8000` as the API URL. The Flutter client keeps local data on-device and syncs tasks after sign-in when the API is reachable.
-
-## Run the static prototype
-
-Run `./start-local.ps1` from PowerShell to start the API and static prototype together. Set `DATABASE_URL` in the shell first to enable PostgreSQL accounts. Then open `http://127.0.0.1:5500/home-page.html`.
-
-## Security and limitations
-
-This is a development prototype, not a production-ready account or health-data service. The current bearer token has no refresh or revocation flow, and the API needs HTTPS, rate limits, migrations, backup/retention rules, and security review before real users or sensitive mood data are used. Read [SECURITY.md](SECURITY.md) and [backend/README.md](backend/README.md) before deployment.
+See [backend/README.md](backend/README.md) and [SECURITY.md](SECURITY.md) for backend setup and security notes. Keep `.env.local` and all database credentials private; `.env*` files are excluded from Git.
